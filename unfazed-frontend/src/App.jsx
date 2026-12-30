@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import AuthForm from './components/common/AuthForm';
 import Dashboard from './pages/therapist/Dashboard';
+import Schedule from './pages/therapist/Schedule';
 import BookingPage from './pages/client/BookingPage';
 
 export default function App() {
@@ -10,6 +11,7 @@ export default function App() {
         <Route path="/login" element={<AuthForm key="login" />} />
         <Route path="/register" element={<AuthForm key="register" isRegister />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/schedule" element={<Schedule />} />
         <Route path="/:slug" element={<BookingPage />} />
         <Route path="*" element={<AuthForm key="login" />} />
       </Routes>

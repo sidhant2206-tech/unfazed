@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import api from '../../api/axiosInstance';
+import SlotPicker from '../../components/scheduling/SlotPicker';
 
 export default function BookingPage() {
   const { slug } = useParams();
@@ -39,6 +40,7 @@ export default function BookingPage() {
           </div>
         ))}
       </section>
+      <SlotPicker slug={slug} services={profile.services} />
     </div>
   );
 }
