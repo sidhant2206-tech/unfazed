@@ -8,4 +8,5 @@ app.use(express.json());
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/therapists', require('./routes/therapistRoutes'));
+app.get('/share/:slug', require('./controllers/therapistController').sharePage);
 module.exports = app;
