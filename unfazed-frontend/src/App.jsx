@@ -4,6 +4,8 @@ import Dashboard from './pages/therapist/Dashboard';
 import Schedule from './pages/therapist/Schedule';
 import BookingPage from './pages/client/BookingPage';
 import Exceptions from './components/scheduling/Exceptions';
+import Clients from './pages/therapist/Clients';
+import ClientProfile from './pages/therapist/ClientProfile';
 
 export default function App() {
   return (
@@ -13,6 +15,8 @@ export default function App() {
         <Route path="/register" element={<AuthForm key="register" isRegister />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/schedule" element={<><Schedule /><Exceptions /></>} />
+        <Route path="/clients" element={<Clients />} />
+        <Route path="/clients/:id" element={<ClientProfile />} />
         <Route path="/:slug" element={<BookingPage />} />
         <Route path="*" element={<AuthForm key="login" />} />
       </Routes>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axiosInstance';
+import IntakeForm from './IntakeForm';
 
 const DATES = Array.from({ length: 14 }, (_, i) =>
   new Date(Date.now() + i * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }));
@@ -11,6 +12,7 @@ export default function SlotPicker({ slug, services }) {
   const [slots, setSlots] = useState([]);
   const [selected, setSelected] = useState('');
   const [message, setMessage] = useState('');
+  const [intakeToken, setIntakeToken] = useState('');
 
   const load = () =>
     api.get(`/scheduling/${slug}/slots`, { params: { date, duration } })
@@ -26,7 +28,8 @@ export default function SlotPicker({ slug, services }) {
     e.preventDefault();
     const { name, email } = Object.fromEntries(new FormData(e.target));
     try {
-      await api.post(`/scheduling/${slug}/book`, { date, duration, start: selected, name, email });
+      const res = await api.post(`/scheduling/${slug}/book`, { date, duration, start: selected, name, email });
+      setIntakeToken(res.data.intakeToken || '');
       setMessage('Your session is booked!');
     } catch (err) {
       setMessage(err.response?.data?.message || 'Booking failed');
@@ -66,6 +69,7 @@ export default function SlotPicker({ slug, services }) {
         </form>
       )}
       <p>{message}</p>
+      {intakeToken && <IntakeForm key={intakeToken} token={intakeToken} />}
     </section>
   );
 }

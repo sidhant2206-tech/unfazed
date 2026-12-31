@@ -1,3 +1,4 @@
+const jwt = require('jsonwebtoken');
 const { fromZonedTime } = require('date-fns-tz');
 const Therapist = require('../models/Therapist');
 const Availability = require('../models/Availability');
@@ -43,6 +44,10 @@ const findSlots = async (therapistId, date, duration) => {
   return slots.filter((s) => !s.cells.some((c) => taken.has(c)));
 };
 
+exports.getAvailability = async (req, res) => {
+  res.json((await Availability.findOne({ therapistId: req.therapistId })) || { weekly: [] });
+};
+
 exports.saveAvailability = async (req, res) => {
   const updates = {};
   for (const key of ['bufferMinutes', 'weekly', 'overrides', 'blocked']) {
@@ -86,12 +91,12 @@ exports.book = async (req, res) => {
   );
   try {
     const session = await Session.create({ ...slot, therapistId: therapist._id, clientId: client._id });
-    res.status(201).json({ id: session._id, start: session.start, end: session.end });
+    const intakeToken = client.intake?.submittedAt
+      ? null
+      : jwt.sign({ clientId: client._id }, process.env.JWT_SECRET + ':intake', { expiresIn: '1d' });
+    res.status(201).json({ id: session._id, start: session.start, end: session.end, intakeToken });
   } catch (err) {
     if (err.code === 11000) return res.status(409).json({ message: 'This slot was just booked' });
     throw err;
   }
-};
-exports.getAvailability = async (req, res) => {
-  res.json((await Availability.findOne({ therapistId: req.therapistId })) || { weekly: [] });
 };
