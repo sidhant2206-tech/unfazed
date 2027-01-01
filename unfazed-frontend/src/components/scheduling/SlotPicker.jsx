@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axiosInstance';
 import IntakeForm from './IntakeForm';
+import PayButton from './PayButton';
 
 const DATES = Array.from({ length: 14 }, (_, i) =>
   new Date(Date.now() + i * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }));
@@ -13,6 +14,7 @@ export default function SlotPicker({ slug, services }) {
   const [selected, setSelected] = useState('');
   const [message, setMessage] = useState('');
   const [intakeToken, setIntakeToken] = useState('');
+  const [booking, setBooking] = useState(null);
 
   const load = () =>
     api.get(`/scheduling/${slug}/slots`, { params: { date, duration } })
@@ -30,6 +32,7 @@ export default function SlotPicker({ slug, services }) {
     try {
       const res = await api.post(`/scheduling/${slug}/book`, { date, duration, start: selected, name, email });
       setIntakeToken(res.data.intakeToken || '');
+      setBooking({ id: res.data.id, email });
       setMessage('Your session is booked!');
     } catch (err) {
       setMessage(err.response?.data?.message || 'Booking failed');
@@ -70,6 +73,7 @@ export default function SlotPicker({ slug, services }) {
       )}
       <p>{message}</p>
       {intakeToken && <IntakeForm key={intakeToken} token={intakeToken} />}
+      {booking && <PayButton key={booking.id} sessionId={booking.id} email={booking.email} />}
     </section>
   );
 }
