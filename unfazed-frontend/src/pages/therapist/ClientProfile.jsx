@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/axiosInstance';
+import Notes from '../../components/notes/Notes';
 
 const auth = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
 const showIST = (d) => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
@@ -64,6 +65,8 @@ export default function ClientProfile() {
           <p>Consent given: {client.consent?.acceptedAt ? showIST(client.consent.acceptedAt) : 'No'}</p>
         </div>
       ) : <p>Intake not submitted yet</p>}
+
+      <Notes clientId={id} />
 
       <Link to="/clients" className="text-indigo-600">Back to clients</Link>
     </div>

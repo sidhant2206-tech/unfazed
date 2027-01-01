@@ -12,4 +12,5 @@ app.get('/share/:slug', require('./controllers/therapistController').sharePage);
 app.use('/api/scheduling', require('./routes/schedulingRoutes'));
 app.use('/api/clients', require('./routes/clientRoutes'));
 app.use('/api/payments', require('./routes/paymentRoutes'));
+app.use('/api/notes', require('./routes/noteRoutes'));
 module.exports = app;

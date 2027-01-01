@@ -32,3 +32,5 @@
 .rounded { border-radius: 0.65rem; }
 header.bg-indigo-600 { background: linear-gradient(135deg, #4f46e5, #9333ea); }
 button.bg-indigo-600 { box-shadow: 0 6px 16px -6px #4f46e5; }
+.tiptap { min-height: 2rem; outline: none; }
+.tiptap ul { list-style: disc; padding-left: 1.5rem; }
