@@ -1,3 +1,5 @@
+const jwt = require('jsonwebtoken');
+const sendInvoice = require('../services/invoiceService');
 const crypto = require('crypto');
 const razorpay = require('../config/razorpay');
 const Payment = require('../models/Payment');
@@ -58,5 +60,17 @@ exports.verifyPayment = async (req, res) => {
     net_amount: payment.amount - fee,
   });
   await payment.save();
-  res.json({ message: 'Payment successful' });
+    const invoiceToken = jwt.sign({ id: payment._id }, process.env.JWT_SECRET + ':invoice', { expiresIn: '7d' });
+  res.json({ message: 'Payment successful', invoiceToken });
+};
+exports.downloadInvoice = async (req, res) => {
+  try {
+    const { id } = jwt.verify(req.query.token, process.env.JWT_SECRET + ':invoice');
+    const payment = await Payment.findOne({ _id: id, status: 'paid' })
+      .populate('therapistId clientId sessionId');
+    if (!payment) return res.status(404).json({ message: 'Invoice not found' });
+    sendInvoice(payment, res);
+  } catch {
+    res.status(401).json({ message: 'Invalid or expired link' });
+  }
 };

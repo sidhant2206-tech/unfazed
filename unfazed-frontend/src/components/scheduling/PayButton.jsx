@@ -14,6 +14,7 @@ const loadCheckout = () =>
 export default function PayButton({ sessionId, email }) {
   const [message, setMessage] = useState('');
   const [paid, setPaid] = useState(false);
+  const [invoice, setInvoice] = useState('');
 
   const pay = async () => {
     try {
@@ -30,6 +31,7 @@ export default function PayButton({ sessionId, email }) {
             const res = await api.post('/payments/verify', response);
             setMessage(res.data.message);
             setPaid(true);
+            setInvoice(res.data.invoiceToken);
           } catch {
             setMessage('Payment verification failed');
           }
@@ -46,6 +48,11 @@ export default function PayButton({ sessionId, email }) {
         <button onClick={pay} className="bg-green-600 text-white rounded px-4 py-2">Pay now</button>
       )}
       <p>{message}</p>
+            {invoice && (
+        <a href={`${api.defaults.baseURL}/payments/invoice?token=${invoice}`} className="text-indigo-600">
+          Download invoice
+        </a>
+      )}
     </div>
   );
 }
