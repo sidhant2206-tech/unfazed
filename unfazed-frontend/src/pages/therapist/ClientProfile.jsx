@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/axiosInstance';
 import Notes from '../../components/notes/Notes';
+import UpgradePrompt from '../../components/common/UpgradePrompt';
 
 const auth = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
 const showIST = (d) => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
@@ -10,6 +11,7 @@ export default function ClientProfile() {
   const { id } = useParams();
   const [data, setData] = useState(null);
   const [message, setMessage] = useState('');
+  const [upgrade, setUpgrade] = useState('');
 
   useEffect(() => {
     api.get(`/clients/${id}`, auth())
@@ -26,8 +28,9 @@ export default function ClientProfile() {
         tags: f.tags.split(',').map((t) => t.trim()).filter(Boolean),
       }, auth());
       setMessage('Saved');
-    } catch {
-      setMessage('Could not save');
+    } catch (err) {
+      if (err.response?.data?.upgrade) setUpgrade(err.response.data.message);
+      setMessage(err.response?.data?.message || 'Could not save');
     }
   };
 
@@ -67,6 +70,7 @@ export default function ClientProfile() {
       ) : <p>Intake not submitted yet</p>}
 
       <Notes clientId={id} />
+      {upgrade && <UpgradePrompt message={upgrade} onClose={() => setUpgrade('')} />}
 
       <Link to="/clients" className="text-indigo-600">Back to clients</Link>
     </div>

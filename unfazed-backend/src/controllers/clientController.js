@@ -1,3 +1,4 @@
+const { canAccess } = require('../services/entitlementService');
 const jwt = require('jsonwebtoken');
 const Client = require('../models/Client');
 const Session = require('../models/Session');
@@ -24,6 +25,12 @@ exports.updateClient = async (req, res) => {
   const updates = {};
   for (const key of ['status', 'tags']) {
     if (req.body?.[key] !== undefined) updates[key] = req.body[key];
+  }
+    if (updates.status === 'active') {
+    const already = await Client.exists({ _id: req.params.id, status: 'active' }).catch(() => null);
+    if (!already && !(await canAccess(req.therapistId, 'moreActiveClients'))) {
+      return res.status(403).json({ upgrade: true, message: 'Active client limit reached. Upgrade your plan.' });
+    }
   }
   try {
     const client = await Client.findOneAndUpdate(

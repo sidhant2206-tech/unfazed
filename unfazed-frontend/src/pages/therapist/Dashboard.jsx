@@ -49,6 +49,9 @@ export default function Dashboard() {
     <div className="max-w-xl mx-auto p-6 space-y-3">
       <h1 className="text-2xl font-bold">Welcome, {me.name}</h1>
       <Link to={`/${me.slug}`} className="text-indigo-600">View my public page</Link>
+            <Link to="/schedule" className="block text-indigo-600">Set availability</Link>
+      <Link to="/clients" className="block text-indigo-600">My clients</Link>
+      <Link to="/analytics" className="block text-indigo-600">Analytics</Link>
       <form onSubmit={save} className="space-y-3">
         <textarea name="bio" placeholder="About you" defaultValue={me.bio} className={input} />
         <input name="specializations" placeholder="Specializations (comma separated)"

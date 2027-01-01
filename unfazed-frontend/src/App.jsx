@@ -7,6 +7,7 @@ import ClientProfile from './pages/therapist/ClientProfile';
 import BookingPage from './pages/client/BookingPage';
 import ClientPortal from './pages/client/ClientPortal';
 import Exceptions from './components/scheduling/Exceptions';
+import Analytics from './pages/therapist/Analytics';
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/portal" element={<ClientPortal />} />
         <Route path="/:slug" element={<BookingPage />} />
         <Route path="*" element={<AuthForm key="login" />} />
+        <Route path="/analytics" element={<Analytics />} />
       </Routes>
     </BrowserRouter>
   );
