@@ -11,7 +11,7 @@ const loadCheckout = () =>
     document.body.appendChild(script);
   });
 
-export default function PayButton({ sessionId, email }) {
+export default function PayButton({ sessionId, email, packageId, name }) {
   const [message, setMessage] = useState('');
   const [paid, setPaid] = useState(false);
   const [invoice, setInvoice] = useState('');
@@ -19,12 +19,14 @@ export default function PayButton({ sessionId, email }) {
   const pay = async () => {
     try {
       await loadCheckout();
-      const { data } = await api.post('/payments/order', { sessionId, email });
+      const { data } = packageId
+        ? await api.post('/payments/package-order', { packageId, name, email })
+        : await api.post('/payments/order', { sessionId, email });
       new window.Razorpay({
         key: data.keyId,
         order_id: data.orderId,
         name: 'Unfazed',
-        description: 'Therapy session',
+        description: packageId ? 'Session package' : 'Therapy session',
         prefill: { email, contact: '+919876543210' },
         handler: async (response) => {
           try {
@@ -38,6 +40,7 @@ export default function PayButton({ sessionId, email }) {
         },
       }).open();
     } catch (err) {
+      console.error(err);
       setMessage(err.response?.data?.message || 'Could not start payment');
     }
   };
@@ -48,7 +51,7 @@ export default function PayButton({ sessionId, email }) {
         <button onClick={pay} className="bg-green-600 text-white rounded px-4 py-2">Pay now</button>
       )}
       <p>{message}</p>
-            {invoice && (
+      {invoice && (
         <a href={`${api.defaults.baseURL}/payments/invoice?token=${invoice}`} className="text-indigo-600">
           Download invoice
         </a>

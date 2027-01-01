@@ -1,11 +1,19 @@
-const jwt = require('jsonwebtoken');
-const sendInvoice = require('../services/invoiceService');
 const crypto = require('crypto');
+const jwt = require('jsonwebtoken');
 const razorpay = require('../config/razorpay');
+const sendInvoice = require('../services/invoiceService');
 const Payment = require('../models/Payment');
 const Session = require('../models/Session');
 const Therapist = require('../models/Therapist');
 const Client = require('../models/Client');
+const Package = require('../models/Package');
+const ClientPackage = require('../models/ClientPackage');
+
+const startOrder = async (res, amount, details) => {
+  const order = await razorpay.orders.create({ amount: Math.round(amount * 100), currency: 'INR' });
+  await Payment.create({ ...details, order_id: order.id, amount });
+  res.status(201).json({ orderId: order.id, amount: order.amount, keyId: process.env.RAZORPAY_KEY_ID });
+};
 
 exports.createOrder = async (req, res) => {
   const { sessionId, email } = req.body || {};
@@ -19,25 +27,31 @@ exports.createOrder = async (req, res) => {
   if (await Payment.exists({ sessionId, status: 'paid' })) {
     return res.status(409).json({ message: 'This session is already paid' });
   }
-
   const therapist = await Therapist.findById(session.therapistId);
   const minutes = (session.end - session.start) / 60000;
   const service = therapist.services.find((s) => s.duration === minutes);
   if (!service?.price) return res.status(400).json({ message: 'No price set for this session' });
 
-  const order = await razorpay.orders.create({
-    amount: Math.round(service.price * 100), // paise
-    currency: 'INR',
-    receipt: String(session._id),
+  await startOrder(res, service.price, { therapistId: therapist._id, clientId: client._id, sessionId });
+};
+
+exports.createPackageOrder = async (req, res) => {
+  const { packageId, name, email } = req.body || {};
+  if (!razorpay) return res.status(503).json({ message: 'Payments are not configured' });
+  if (![name, email].every((v) => typeof v === 'string' && v.trim())) {
+    return res.status(400).json({ message: 'Name and email are required' });
+  }
+  const pack = await Package.findById(packageId).catch(() => null);
+  if (!pack) return res.status(404).json({ message: 'Package not found' });
+
+  const client = await Client.findOneAndUpdate(
+    { therapistId: pack.therapistId, email: email.toLowerCase().trim() },
+    { $setOnInsert: { name: name.trim() } },
+    { upsert: true, returnDocument: 'after' }
+  );
+  await startOrder(res, pack.sessions * pack.perSessionRate, {
+    therapistId: pack.therapistId, clientId: client._id, packageId: pack._id,
   });
-  await Payment.create({
-    therapistId: session.therapistId,
-    clientId: client._id,
-    sessionId,
-    order_id: order.id,
-    amount: service.price,
-  });
-  res.status(201).json({ orderId: order.id, amount: order.amount, keyId: process.env.RAZORPAY_KEY_ID });
 };
 
 exports.verifyPayment = async (req, res) => {
@@ -60,9 +74,25 @@ exports.verifyPayment = async (req, res) => {
     net_amount: payment.amount - fee,
   });
   await payment.save();
-    const invoiceToken = jwt.sign({ id: payment._id }, process.env.JWT_SECRET + ':invoice', { expiresIn: '7d' });
+
+  if (payment.packageId) {
+    const pack = await Package.findById(payment.packageId);
+    await ClientPackage.updateOne(
+      { paymentId: payment._id }, // same payment never creates two packages
+      { $setOnInsert: {
+        therapistId: payment.therapistId,
+        clientId: payment.clientId,
+        packageId: pack._id,
+        totalSessions: pack.sessions,
+        expiresAt: new Date(Date.now() + pack.validityDays * 86400000),
+      } },
+      { upsert: true }
+    );
+  }
+  const invoiceToken = jwt.sign({ id: payment._id }, process.env.JWT_SECRET + ':invoice', { expiresIn: '7d' });
   res.json({ message: 'Payment successful', invoiceToken });
 };
+
 exports.downloadInvoice = async (req, res) => {
   try {
     const { id } = jwt.verify(req.query.token, process.env.JWT_SECRET + ':invoice');
@@ -73,4 +103,24 @@ exports.downloadInvoice = async (req, res) => {
   } catch {
     res.status(401).json({ message: 'Invalid or expired link' });
   }
+};
+
+exports.savePackage = async (req, res) => {
+  const { sessions, duration = 60, perSessionRate, validityDays } = req.body || {};
+  try {
+    const saved = await Package.findOneAndUpdate(
+      { therapistId: req.therapistId, sessions, duration },
+      { perSessionRate, validityDays },
+      { upsert: true, returnDocument: 'after', runValidators: true }
+    );
+    res.json(saved);
+  } catch {
+    res.status(400).json({ message: 'Invalid package details' });
+  }
+};
+
+exports.listPackages = async (req, res) => {
+  const therapist = await Therapist.findOne({ slug: req.params.slug });
+  if (!therapist) return res.status(404).json({ message: 'Profile not found' });
+  res.json(await Package.find({ therapistId: therapist._id }).sort({ sessions: 1 }));
 };
