@@ -1,36 +1,101 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
-@layer base {
-  body {
-    min-height: 100vh;
-    background: linear-gradient(135deg, #eef2ff, #faf5ff 50%, #ecfeff);
-    color: #1e293b;
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    padding: 1rem;
-  }
-  h1 { color: #312e81; }
-  input, select, textarea { background: #fff; }
-  input:focus, select:focus, textarea:focus {
-    outline: 2px solid #818cf8;
-    border-color: transparent;
-  }
-  button, a { cursor: pointer; transition: all 0.2s; }
-  button:hover { transform: translateY(-1px); filter: brightness(1.1); }
-  a:hover { text-decoration: underline; }
-  th { background: #eef2ff; }
-  tbody tr:hover { background: #f5f3ff; }
+body {
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  font-family: 'Poppins', sans-serif;
+  color: #e2e8f0;
+  background:
+    radial-gradient(circle at 10% 10%, rgb(124 58 237 / .45), transparent 40%),
+    radial-gradient(circle at 90% 20%, rgb(6 182 212 / .35), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgb(236 72 153 / .3), transparent 45%),
+    #0b0b1a;
+  background-attachment: fixed;
 }
 
-/* page cards */
+/* glass cards */
 .mx-auto[class*="max-w-"] {
-  background: #fff;
-  border-radius: 1.25rem;
-  box-shadow: 0 20px 45px -20px rgb(79 70 229 / 0.35);
+  background: rgb(255 255 255 / .06);
+  border: 1px solid rgb(255 255 255 / .12);
+  border-radius: 1.5rem;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 25px 60px -20px rgb(0 0 0 / .6);
   margin-bottom: 1.5rem;
+  animation: rise .6s ease both;
 }
-.border { border-color: #e0e7ff; }
-.rounded { border-radius: 0.65rem; }
-header.bg-indigo-600 { background: linear-gradient(135deg, #4f46e5, #9333ea); }
-button.bg-indigo-600 { box-shadow: 0 6px 16px -6px #4f46e5; }
-.tiptap { min-height: 2rem; outline: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+
+h1 {
+  background: linear-gradient(90deg, #a78bfa, #22d3ee, #f472b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+h2 { color: #c4b5fd; }
+
+header.bg-indigo-600 {
+  background: linear-gradient(135deg, #7c3aed, #db2777 55%, #06b6d4);
+  border-radius: 1.25rem;
+  text-align: center;
+  padding: 3rem 1rem;
+}
+header h1 { background: none; color: #fff; font-size: 2.5rem; }
+
+input, select, textarea, .tiptap {
+  background: rgb(255 255 255 / .07);
+  color: #f1f5f9;
+  color-scheme: dark;
+}
+option { background: #17172b; }
+::placeholder { color: #94a3b8; }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid #a78bfa;
+  box-shadow: 0 0 18px rgb(167 139 250 / .45);
+}
+
+.border { border-color: rgb(255 255 255 / .16); }
+.rounded { border-radius: .75rem; }
+div.border { transition: .25s; }
+div.border:hover { border-color: #a78bfa; transform: translateY(-2px); }
+
+button, a { cursor: pointer; transition: .25s; }
+button:hover { transform: translateY(-2px); filter: brightness(1.2); }
+button.bg-indigo-600, button.bg-green-600 {
+  background: linear-gradient(90deg, #7c3aed, #db2777);
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px -8px #db2777;
+  font-weight: 600;
+}
+button.bg-green-600 { background: linear-gradient(90deg, #059669, #06b6d4); box-shadow: 0 8px 24px -8px #06b6d4; }
+
+a.text-indigo-600, button.text-indigo-600 { color: #67e8f9; font-weight: 500; }
+button.text-red-600, p.text-red-600 { color: #fb7185; }
+th { background: rgb(167 139 250 / .18); }
+tbody tr:hover { background: rgb(255 255 255 / .07); }
+.bg-slate-100 { background: rgb(255 255 255 / .14); }
+.bg-white { background: #17172b; }
+
+.tiptap { min-height: 2rem; outline: none; background: transparent; }
 .tiptap ul { list-style: disc; padding-left: 1.5rem; }
+/* bigger middle box */
+.mx-auto.max-w-xl, .mx-auto.max-w-2xl, .mx-auto.max-w-3xl {
+  max-width: 60rem;
+  padding: 2.5rem;
+}
+
+/* doctor name font */
+@font-face {
+  font-family: 'DrName';
+  src: local('Georgia Bold Italic'), local('Georgia');
+}
+header.bg-indigo-600 { padding: 4rem 1rem; }
+header h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 4rem;
+  line-height: 1.2;
+  letter-spacing: .02em;
+}
