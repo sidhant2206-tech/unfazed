@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../../api/axiosInstance';
 import { NoteView } from '../../components/notes/Notes';
+import ChatWindow from '../../components/chat/ChatWindow';
 
 export default function ClientPortal() {
   const [params] = useSearchParams();
@@ -27,6 +28,7 @@ export default function ClientPortal() {
           <NoteView content={n.content} />
         </div>
       ))}
+      <ChatWindow token={params.get('token')} />
     </div>
   );
 }

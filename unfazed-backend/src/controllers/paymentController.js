@@ -1,3 +1,4 @@
+const { notify } = require('../services/notificationService');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const razorpay = require('../config/razorpay');
@@ -74,6 +75,7 @@ exports.verifyPayment = async (req, res) => {
     net_amount: payment.amount - fee,
   });
   await payment.save();
+    notify('payment.success', { paymentId: payment._id, amount: payment.amount });
 
   if (payment.packageId) {
     const pack = await Package.findById(payment.packageId);

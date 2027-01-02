@@ -9,6 +9,8 @@ const schema = new mongoose.Schema(
     start: Date,
     end: Date,
     cells: [Number], // 5-minute blocks taken by this session, including buffer
+    reminderSent: Boolean,
+    followUpSent: Boolean,
     status: { type: String, enum: ['booked', 'cancelled', 'completed', 'no-show'], default: 'booked' },
   },
   { timestamps: true }

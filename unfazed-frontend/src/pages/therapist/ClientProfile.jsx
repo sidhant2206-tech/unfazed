@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/axiosInstance';
 import Notes from '../../components/notes/Notes';
+import ChatWindow from '../../components/chat/ChatWindow';
 import UpgradePrompt from '../../components/common/UpgradePrompt';
 
 const auth = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
@@ -70,6 +71,7 @@ export default function ClientProfile() {
       ) : <p>Intake not submitted yet</p>}
 
       <Notes clientId={id} />
+      <ChatWindow token={localStorage.getItem('token')} clientId={id} />
       {upgrade && <UpgradePrompt message={upgrade} onClose={() => setUpgrade('')} />}
 
       <Link to="/clients" className="text-indigo-600">Back to clients</Link>

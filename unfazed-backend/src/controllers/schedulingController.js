@@ -1,3 +1,4 @@
+const { notify } = require('../services/notificationService');
 const jwt = require('jsonwebtoken');
 const { fromZonedTime } = require('date-fns-tz');
 const Therapist = require('../models/Therapist');
@@ -91,6 +92,7 @@ exports.book = async (req, res) => {
   );
   try {
     const session = await Session.create({ ...slot, therapistId: therapist._id, clientId: client._id });
+        notify('booking.confirmed', { sessionId: session._id, start: session.start });
     const intakeToken = client.intake?.submittedAt
       ? null
       : jwt.sign({ clientId: client._id }, process.env.JWT_SECRET + ':intake', { expiresIn: '1d' });

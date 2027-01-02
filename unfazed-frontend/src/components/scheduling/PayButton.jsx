@@ -27,7 +27,7 @@ export default function PayButton({ sessionId, email, packageId, name }) {
         order_id: data.orderId,
         name: 'Unfazed',
         description: packageId ? 'Session package' : 'Therapy session',
-        prefill: { email, contact: '+919876543210' },
+        prefill: { email },
         handler: async (response) => {
           try {
             const res = await api.post('/payments/verify', response);
